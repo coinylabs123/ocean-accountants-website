@@ -89,6 +89,18 @@ function validateField(field) {
     return isValid;
 }
 
+// EmailJS Configuration - Replace with your actual keys
+const EMAIL_CONFIG = {
+    serviceID: 'YOUR_SERVICE_ID',
+    templateID: 'YOUR_TEMPLATE_ID',
+    publicKey: 'YOUR_PUBLIC_KEY'
+};
+
+// Initialize EmailJS
+document.addEventListener('DOMContentLoaded', function() {
+    emailjs.init(EMAIL_CONFIG.publicKey);
+});
+
 // Handle form submission
 function handleFormSubmission(form, successMessage) {
     const submitButton = form.querySelector('button[type="submit"]');
@@ -108,43 +120,48 @@ function handleFormSubmission(form, successMessage) {
         timestamp: new Date().toISOString()
     };
     
-    // Simulate form submission (in real implementation, you would send to a service like Formspree)
-    setTimeout(() => {
-        // Reset button state
-        submitButton.disabled = false;
-        submitButton.classList.remove('btn-loading');
-        submitButton.innerHTML = originalButtonText;
-        
-        // Show success message
-        successMessage.classList.remove('d-none');
-        
-        // Reset form
-        form.reset();
-        form.classList.remove('was-validated');
-        
-        // Remove validation classes
-        const validatedFields = form.querySelectorAll('.is-valid, .is-invalid');
-        validatedFields.forEach(field => {
-            field.classList.remove('is-valid', 'is-invalid');
+    // Send email using EmailJS
+    emailjs.send(EMAIL_CONFIG.serviceID, EMAIL_CONFIG.templateID, formData)
+        .then(() => {
+            // Success - Reset button state
+            submitButton.disabled = false;
+            submitButton.classList.remove('btn-loading');
+            submitButton.innerHTML = originalButtonText;
+            
+            // Show success message
+            successMessage.classList.remove('d-none');
+            
+            // Reset form
+            form.reset();
+            form.classList.remove('was-validated');
+            
+            // Remove validation classes
+            const validatedFields = form.querySelectorAll('.is-valid, .is-invalid');
+            validatedFields.forEach(field => {
+                field.classList.remove('is-valid', 'is-invalid');
+            });
+            
+            // Scroll to success message
+            successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                successMessage.classList.add('d-none');
+            }, 5000);
+            
+        })
+        .catch((error) => {
+            // Error handling
+            console.error('EmailJS Error:', error);
+            
+            // Reset button state
+            submitButton.disabled = false;
+            submitButton.classList.remove('btn-loading');
+            submitButton.innerHTML = originalButtonText;
+            
+            // Show error message
+            alert('Sorry, there was an error sending your message. Please try again or contact us directly.');
         });
-        
-        // Scroll to success message
-        successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        
-        // Hide success message after 5 seconds
-        setTimeout(() => {
-            successMessage.classList.add('d-none');
-        }, 5000);
-        
-        // Log form data for development (remove in production)
-        console.log('Form submitted with data:', formData);
-        
-        // In a real implementation, you might integrate with services like:
-        // - Formspree: https://formspree.io/
-        // - Netlify Forms: https://docs.netlify.com/forms/setup/
-        // - EmailJS: https://www.emailjs.com/
-        
-    }, 1500); // Simulate network delay
 }
 
 // Scroll animations
