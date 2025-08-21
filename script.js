@@ -101,12 +101,9 @@ function handleFormSubmission(form, successMessage) {
     
     // Collect form data
     const formData = {
-        firstName: form.firstName.value.trim(),
-        lastName: form.lastName.value.trim(),
+        name: form.name.value.trim(),
         email: form.email.value.trim(),
-        phone: form.phone.value.trim(),
-        company: form.company.value.trim(),
-        service: form.service.value,
+        phone: form.phone.value.trim() || 'Not provided',
         message: form.message.value.trim(),
         timestamp: new Date().toISOString()
     };
