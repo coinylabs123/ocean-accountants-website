@@ -94,16 +94,21 @@ function validateField(field) {
     return isValid;
 }
 
-// EmailJS Configuration - Replace with your actual keys
+// EmailJS Configuration - Replace with your actual credentials from https://dashboard.emailjs.com
 const EMAIL_CONFIG = {
-    serviceID: "service_uoypm6n",
-    templateID: "template_gxz9wph",
-    publicKey: "UoYtX4zkiSFw21EnC",
+    serviceID: "YOUR_SERVICE_ID",
+    templateID: "YOUR_TEMPLATE_ID",
+    publicKey: "YOUR_PUBLIC_KEY",
 };
 
 // Initialize EmailJS
 document.addEventListener("DOMContentLoaded", function () {
-    emailjs.init(EMAIL_CONFIG.publicKey);
+    if (EMAIL_CONFIG.publicKey !== "YOUR_PUBLIC_KEY") {
+        emailjs.init(EMAIL_CONFIG.publicKey);
+        console.log("EmailJS initialized successfully");
+    } else {
+        console.warn("EmailJS not configured. Please update EMAIL_CONFIG with your credentials.");
+    }
 });
 
 // Handle form submission
